@@ -1,0 +1,831 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Palette ─────────────────────────────────────────────── */
+  --color-void: #080808;
+  --color-surface: #111111;
+  --color-raised: #190f11;
+  --color-accent: #c8102e;
+  --color-accent-soft: #ff3030;
+  --color-deep: #5c0715;
+  --color-ink: #ffffff;
+  --color-muted: #a5a5a5;
+
+  /* ── Typography ──────────────────────────────────────────── */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ── Motion ──────────────────────────────────────────────── */
+  --animate-drift-a: drift-a 26s ease-in-out infinite;
+  --animate-drift-b: drift-b 32s ease-in-out infinite;
+  --animate-drift-c: drift-c 22s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 6s ease-in-out infinite;
+  --animate-sheen: sheen 5.5s ease-in-out infinite;
+  --animate-bob: bob 2.8s ease-in-out infinite;
+  --animate-spin-slow: spin-slow 9s linear infinite;
+
+  @keyframes drift-a {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(4%, -5%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes drift-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1.06);
+    }
+    50% {
+      transform: translate3d(-5%, 4%, 0) scale(0.94);
+    }
+  }
+
+  @keyframes drift-c {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+    50% {
+      transform: translate3d(3%, 6%, 0) scale(1.1);
+    }
+  }
+
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes sheen {
+    0% {
+      transform: translateX(-170%) skewX(-16deg);
+    }
+    55%,
+    100% {
+      transform: translateX(330%) skewX(-16deg);
+    }
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Smoky translucent black glass with a thin dark-red border. */
+  .glass {
+    background-color: rgba(25, 15, 17, 0.72);
+    background-image: linear-gradient(
+      160deg,
+      rgba(255, 48, 48, 0.07),
+      rgba(255, 255, 255, 0.008)
+    );
+    border: 1px solid rgba(200, 16, 46, 0.24);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 24px 56px -32px rgba(0, 0, 0, 0.9),
+      0 0 22px -8px rgba(200, 16, 46, 0.22);
+  }
+
+  /* Heavier glass for toolbars, docks and floating windows. */
+  .glass-panel {
+    background-color: rgba(25, 15, 17, 0.72);
+    background-image: linear-gradient(
+      160deg,
+      rgba(255, 48, 48, 0.08),
+      rgba(255, 255, 255, 0.01)
+    );
+    border: 1px solid rgba(200, 16, 46, 0.28);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    box-shadow:
+      0 34px 74px -36px rgba(0, 0, 0, 0.94),
+      0 0 30px -10px rgba(200, 16, 46, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(
+      180deg,
+      #ffffff 4%,
+      #ff6b72 48%,
+      var(--color-accent) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grain-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   PROJECT RING — red/black 3D rotating ring of project cards.
+   Dependency-free: plain CSS 3D (perspective + preserve-3d) driven per-frame
+   from JS. Scoped to .ring-section so the rest of FLOAT keeps its own theme.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@keyframes ring-glitch {
+  0%,
+  100% {
+    text-shadow: 0 0 16px rgba(255, 36, 51, 0.35);
+    color: var(--ring-bone);
+  }
+  42% {
+    text-shadow: 0 0 16px rgba(255, 36, 51, 0.35);
+    color: var(--ring-bone);
+  }
+  43% {
+    text-shadow: -2px 0 var(--ring-red), 2px 0 var(--ring-ember);
+    color: #ffffff;
+  }
+  44% {
+    text-shadow: 2px 0 var(--ring-red), -2px 0 var(--ring-ember);
+    color: var(--ring-bone);
+  }
+  45% {
+    text-shadow: 0 0 22px rgba(255, 36, 51, 0.85);
+  }
+  46% {
+    text-shadow: 0 0 16px rgba(255, 36, 51, 0.35);
+    color: var(--ring-bone);
+  }
+  78% {
+    text-shadow: 0 0 16px rgba(255, 36, 51, 0.35);
+    color: var(--ring-bone);
+  }
+  79% {
+    text-shadow: 3px 0 var(--ring-ember), -3px 0 var(--ring-red);
+    color: #ffffff;
+  }
+  80% {
+    text-shadow: 0 0 16px rgba(255, 36, 51, 0.35);
+    color: var(--ring-bone);
+  }
+}
+
+@keyframes ring-floor-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 52px, 52px 0;
+  }
+}
+
+@keyframes ring-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@layer components {
+  .ring-section {
+    /* ── Requested palette ── */
+    --ring-ink: #090405;
+    --ring-panel: #1d0d10;
+    --ring-red: #ff2433;
+    --ring-deep: #6e0a14;
+    --ring-ember: #ff6a3d;
+    --ring-bone: #f4e8e5;
+    --ring-muted: #b99a9a;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 4px 0 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--ring-ink);
+    background-image: radial-gradient(
+      62% 52% at 50% 40%,
+      rgba(255, 36, 51, 0.18),
+      rgba(110, 10, 20, 0.1) 46%,
+      transparent 74%
+    );
+    color: var(--ring-bone);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 36, 51, 0.45) transparent;
+  }
+
+  /* Soft red radial glow behind the ring. */
+  .ring-section__glow {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    z-index: 0;
+    width: min(760px, 120%);
+    aspect-ratio: 1 / 1;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 36, 51, 0.4),
+      rgba(110, 10, 20, 0.22) 42%,
+      transparent 70%
+    );
+    filter: blur(50px);
+    animation: ring-glow-breathe 7.5s ease-in-out infinite;
+  }
+
+  /* Perspective grid floor scrolling toward the viewer, fading at the edges. */
+  .ring-floor {
+    position: absolute;
+    right: -18%;
+    bottom: -4%;
+    left: -18%;
+    z-index: 1;
+    height: 46%;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 36, 51, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 36, 51, 0.5) 1px, transparent 1px);
+    background-size: 52px 52px, 52px 52px;
+    opacity: 0.42;
+    transform: perspective(460px) rotateX(66deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: radial-gradient(
+      62% 78% at 50% 100%,
+      #000 8%,
+      transparent 74%
+    );
+    mask-image: radial-gradient(62% 78% at 50% 100%, #000 8%, transparent 74%);
+    animation: ring-floor-drift 5.6s linear infinite;
+  }
+
+  /* Faint scanline texture over the whole section. */
+  .ring-section__scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.028) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
+  .ring-title {
+    position: relative;
+    z-index: 2;
+    margin: 4px 0 0;
+    font-family: "Unbounded", "Space Grotesk", sans-serif;
+    font-size: clamp(1.05rem, 4.4vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--ring-bone);
+  }
+
+  .glitch-flicker {
+    animation: ring-glitch 6.5s steps(1, end) infinite;
+  }
+
+  /* ── Stage ───────────────────────────────────────────────────────────── */
+  .ring-stage {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 900px;
+    height: clamp(400px, 44vh, 470px);
+    perspective: 1500px;
+    perspective-origin: 50% 46%;
+    overflow: hidden;
+    border-radius: 16px;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ring-stage:active {
+    cursor: grabbing;
+  }
+
+  .ring-stage:focus-visible {
+    outline: 2px solid var(--ring-red);
+    outline-offset: 4px;
+  }
+
+  /* Zero-size ring centred in the stage. */
+  .ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  .ring-card {
+    position: absolute;
+    top: calc(var(--card-h) / -2);
+    left: calc(var(--card-w) / -2);
+    width: var(--card-w);
+    height: var(--card-h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ring-card:focus-visible {
+    outline: none;
+  }
+
+  /* Two faces — never opacity on the card itself (flattens preserve-3d). */
+  .ring-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: filter;
+  }
+
+  .ring-face--back {
+    transform: rotateY(180deg);
+  }
+
+  .ring-card__front {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background-image: linear-gradient(180deg, var(--ring-panel), #12070a);
+    border: 1px solid rgba(255, 36, 51, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  /* Front-most card gets a stronger red glow. */
+  .ring-card.is-front .ring-card__front {
+    border-color: var(--ring-red);
+    box-shadow:
+      0 0 0 1px rgba(255, 36, 51, 0.55),
+      0 32px 74px -32px rgba(255, 36, 51, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .ring-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ring-card__id {
+    font-family: "Unbounded", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ring-bone);
+  }
+
+  .ring-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border: 1px solid rgba(255, 36, 51, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 36, 51, 0.12);
+    color: var(--ring-ember);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ring-pill--sm {
+    font-size: 0.5rem;
+    padding: 2px 7px;
+  }
+
+  .ring-card__pattern {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 36, 51, 0.22);
+    background-size: cover;
+  }
+
+  .ring-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ring-card__name {
+    display: block;
+    margin: 0;
+    font-family: "Unbounded", "Space Grotesk", sans-serif;
+    font-size: clamp(0.72rem, 2.6vw, 1rem);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .ring-card__summary {
+    display: -webkit-box;
+    margin: 0;
+    font-size: 0.62rem;
+    line-height: 1.5;
+    color: var(--ring-muted);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Back face — dark hatched panel, ID in large outlined text. */
+  .ring-card__back {
+    display: grid;
+    place-items: center;
+    background-color: #0c0406;
+    background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 36, 51, 0.13) 0 2px,
+      transparent 2px 9px
+    );
+    border: 1px solid rgba(255, 36, 51, 0.22);
+  }
+
+  .ring-card__back-id {
+    font-family: "Unbounded", sans-serif;
+    font-size: clamp(2rem, 30%, 3.6rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 36, 51, 0.78);
+    text-stroke: 1.5px rgba(255, 36, 51, 0.78);
+  }
+
+  /* ── Nav arrows ──────────────────────────────────────────────────────── */
+  .ring-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 36, 51, 0.35);
+    border-radius: 12px;
+    background: rgba(9, 4, 5, 0.72);
+    color: var(--ring-bone);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .ring-nav--prev {
+    left: 4px;
+  }
+
+  .ring-nav--next {
+    right: 4px;
+  }
+
+  .ring-nav:hover {
+    border-color: var(--ring-red);
+    background: rgba(255, 36, 51, 0.16);
+    color: #ffffff;
+  }
+
+  .ring-nav:focus-visible {
+    outline: 2px solid var(--ring-red);
+    outline-offset: 2px;
+  }
+
+  /* ── Controls ────────────────────────────────────────────────────────── */
+  .ring-controls {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 18px;
+    width: 100%;
+  }
+
+  .ring-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 36, 51, 0.35);
+    border-radius: 999px;
+    background: rgba(9, 4, 5, 0.7);
+    color: var(--ring-bone);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .ring-btn:hover {
+    border-color: var(--ring-red);
+    background: rgba(255, 36, 51, 0.16);
+    color: #ffffff;
+  }
+
+  .ring-btn:focus-visible {
+    outline: 2px solid var(--ring-red);
+    outline-offset: 2px;
+  }
+
+  .ring-btn--solid {
+    border-color: var(--ring-red);
+    background-image: linear-gradient(180deg, var(--ring-red), var(--ring-deep));
+    color: #ffffff;
+  }
+
+  .ring-btn--solid:hover {
+    background-image: linear-gradient(180deg, #ff4b57, var(--ring-red));
+  }
+
+  .ring-btn__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ring-red);
+    box-shadow: 0 0 9px var(--ring-red);
+  }
+
+  .ring-btn[aria-pressed="false"] .ring-btn__dot {
+    background: var(--ring-muted);
+    box-shadow: none;
+  }
+
+  /* Small square dots — 40px tall hit area, small visible square. */
+  .ring-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ring-dot {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ring-dot::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255, 36, 51, 0.5);
+    border-radius: 2px;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .ring-dot:hover::after {
+    background: rgba(255, 36, 51, 0.35);
+  }
+
+  .ring-dot.is-active::after {
+    background: var(--ring-red);
+    border-color: var(--ring-red);
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(255, 36, 51, 0.8);
+  }
+
+  .ring-dot:focus-visible {
+    outline: 2px solid var(--ring-red);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  /* ── Detail panel ────────────────────────────────────────────────────── */
+  .ring-panel {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 720px;
+    padding: 18px 20px 20px;
+    border: 1px solid rgba(255, 36, 51, 0.28);
+    border-radius: 18px;
+    background-image: linear-gradient(
+      180deg,
+      rgba(29, 13, 16, 0.94),
+      rgba(9, 4, 5, 0.94)
+    );
+    box-shadow:
+      0 30px 70px -42px rgba(0, 0, 0, 0.95),
+      0 0 30px -14px rgba(255, 36, 51, 0.4);
+  }
+
+  .ring-panel__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .ring-panel__id {
+    font-family: "Unbounded", sans-serif;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ring-red);
+  }
+
+  .ring-panel__name {
+    margin: 0;
+    font-family: "Unbounded", "Space Grotesk", sans-serif;
+    font-size: clamp(0.95rem, 3vw, 1.35rem);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .ring-panel__desc {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.65;
+    color: var(--ring-muted);
+  }
+
+  .ring-panel__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px 20px;
+    margin: 0;
+  }
+
+  .ring-panel__meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ring-panel__meta dt {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(185, 154, 154, 0.75);
+  }
+
+  .ring-panel__meta dd {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--ring-bone);
+  }
+
+  .ring-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Respect prefers-reduced-motion: no flicker, no floor animation. */
+  .ring-section.is-reduced .glitch-flicker,
+  .ring-section.is-reduced .ring-floor,
+  .ring-section.is-reduced .ring-section__glow {
+    animation: none;
+  }
+
+  @media (max-width: 560px) {
+    .ring-nav {
+      width: 40px;
+      height: 40px;
+    }
+
+    .ring-nav--prev {
+      left: 0;
+    }
+
+    .ring-nav--next {
+      right: 0;
+    }
+
+    .ring-panel {
+      padding: 16px 16px 18px;
+    }
+  }
+}
